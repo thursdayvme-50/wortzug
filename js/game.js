@@ -223,6 +223,7 @@
       var last = k === ids.length - 1, base = P[c.p][0].replace('-', ''), f = P[c.p][1], txt = last ? P[c.p][0] : (f.length > base.length && f.indexOf(base) === 0 ? base + '<em>' + f.slice(base.length) + '</em>' : f.charAt(0).toUpperCase() + f.slice(1));
       var b = btn(carCls(c.p), carHtml(c.p, txt, '<i></i>'), function () { uncouple(c); }); if (!last || !S.fresh) b.style.animation = 'none'; tr.appendChild(b);
     });
+    if (active().some(function (o) { return o.id === 'boss'; })) D.tip.classList.add('gone'); /* the long name needs the room */
     S.fresh = false; D.tr.innerHTML = ''; D.tr.appendChild(tr); D.train = tr; D.tr.scrollLeft = 9999;
     if (ids.length) say2(soft(ids), literal(ids));
   }
