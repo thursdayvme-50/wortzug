@@ -6,7 +6,9 @@ The grammar is the game mechanic: **the last car decides the gender**, so its co
 
 ## Play
 
-Open `index.html`. No install, account, server or network needed. Works on phones and desktop, in Chinese and English (button in the top corner, or `?lang=en`).
+**Play now: https://thursdayvme-50.github.io/wortzug/** (English: add `?lang=en`)
+
+Or open `index.html`. No install, account, server or network needed. Works on phones and desktop, in Chinese and English (button in the top corner, or `?lang=en`).
 
 - 5 stations from Hamburg to Passau, ending with *Donaudampfschifffahrtsgesellschaftskapitän*
 - Endless mode with rising pressure
