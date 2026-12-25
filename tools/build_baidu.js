@@ -1,0 +1,20 @@
+// Builds the Chinese-only offline package: no language switch, no test hook, no speech, no English copy.
+const fs = require('fs'), path = require('path'), cp = require('child_process');
+const root = path.join(__dirname, '..'), out = path.join(root, 'dist', 'baidu');
+fs.rmSync(out, { recursive: true, force: true });
+['js', 'css', 'fonts'].forEach(d => fs.mkdirSync(path.join(out, d), { recursive: true }));
+const rd = f => fs.readFileSync(path.join(root, f), 'utf8'), wr = (f, s) => fs.writeFileSync(path.join(out, f), s);
+const window = {}; eval(rd('js/words.js'));
+Object.values(window.PARTS).forEach(p => p.pop());
+Object.values(window.TARGETS).concat(Object.values(window.HIDDEN)).forEach(w => w.pop());
+window.LEVELS.forEach(l => delete l.tipEn);
+wr('js/words.js', ['PARTS', 'TARGETS', 'HIDDEN', 'LEVELS'].map(k => 'window.' + k + ' = ' + JSON.stringify(window[k], null, 1) + ';').join('\n'));
+let g = rd('js/game.js');
+g = g.replace(/var STR = (\{[\s\S]*?\n  \});/, (m, o) => { const s = eval('(' + o + ')'); Object.keys(s).forEach(k => { s[k] = [s[k][0]]; }); return 'var STR = ' + JSON.stringify(s, null, 1) + ';'; });
+g = g.replace(/  \/\* speech:[\s\S]*?speechSynthesis\.speak\(u\); \}\n/, '  function voice() { return null; }\n  function say() {}\n');
+g = g.replace(/  if \(CFG\.switchLang && [^\n]*lang = 'en';\n/, '').replace(/    if \(CFG\.switchLang\) v\.appendChild[^\n]*\n/, '').replace(/  if \(\/\[\?&\]test=1[^\n]*\n/, '').replace("de: STR.endlessName[1]", "de: 'Endlos'").replace('tipEn: STR.endTip[1]', "tipEn: ''");
+wr('js/game.js', g); wr('js/icons.js', rd('js/icons.js')); wr('js/config.js', 'window.WZ_CONFIG = { lang: "zh", switchLang: false };\n');
+wr('index.html', rd('index.html')); wr('css/style.css', rd('css/style.css'));
+fs.copyFileSync(path.join(root, 'fonts/barlow-condensed-600.woff2'), path.join(out, 'fonts/barlow-condensed-600.woff2'));
+fs.rmSync(path.join(root, 'dist/wortzug-h5.zip'), { force: true });
+cp.execSync('zip -qrX ../wortzug-h5.zip .', { cwd: out });
